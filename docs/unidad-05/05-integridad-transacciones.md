@@ -285,15 +285,28 @@ En `header()`, construimos la dirección con `'Location: entrada-stock.php?id=' 
 
 ### Qué hace el catch
 
-Imagina que hay 12 monitores e intentas retirar 3. El `UPDATE` resta las 3 unidades dentro de la transacción, pero un fallo antes del `INSERT` interrumpe el `try` antes de llegar al `commit()`.
+Imagina que hay **70 monitores** e intentas retirar **10**. El `UPDATE` deja el stock en 60 dentro de la transacción. Ese cambio está pendiente de confirmación. Si el `INSERT` del movimiento `-10` falla y PDO lanza una excepción, PHP interrumpe el `try` y pasa directamente al `catch`. El `commit()` queda sin ejecutar.
 
-| Instrucción | Qué hace |
+```php
+catch (Exception $excepcion) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log($excepcion->getMessage());
+    $error = 'No se ha podido registrar el movimiento de stock.';
+}
+```
+
+| Instrucción | Qué hace en este ejemplo |
 | --- | --- |
-| `catch (Exception $excepcion)` | Recoge la excepción y permite tratar el fallo. |
-| `$pdo->inTransaction()` | Comprueba si hay una transacción abierta. Si el fallo se produjo al intentar abrirla, puede que no haya nada que deshacer. |
-| `$pdo->rollBack()` | Deshace los cambios pendientes. En este ejemplo, el stock vuelve a 12. |
-| `error_log($excepcion->getMessage())` | Escribe el detalle técnico en el registro de Apache/PHP. |
-| `$error = ...` | Guarda el aviso que se mostrará en el formulario. |
+| `catch (Exception $excepcion)` | PHP guarda en `$excepcion` el objeto que describe el fallo. Una excepción de PDO (`PDOException`) y la excepción de prueba (`RuntimeException`) se pueden capturar aquí. |
+| `$pdo->inTransaction()` | Devuelve `true` si la transacción está abierta. Si el fallo ocurre al intentar abrirla y devuelve `false`, el `if` se salta el `rollBack()`. |
+| `$pdo->rollBack()` | Le pide a MySQL que deshaga los cambios pendientes de esa transacción. El stock vuelve a **70** y el historial conserva las filas que ya tenía. |
+| `error_log($excepcion->getMessage())` | `getMessage()` obtiene el texto de la excepción y `error_log()` lo escribe en el registro del servidor. En la prueba del apartado siguiente, el texto será «Fallo de prueba.». |
+| `$error = ...` | Guarda el aviso que leerá el HTML al mostrar de nuevo el formulario. En el navegador aparece «No se ha podido registrar el movimiento de stock». |
+
+Si intentas retirar más unidades de las que hay, el `UPDATE` se ejecuta y afecta a cero filas. Ese caso se atiende en el `if` de `rowCount()`, que deshace la transacción y muestra el aviso de existencias. El `catch` se activa cuando se lanza una excepción, como la que provocaremos en la prueba.
 
 ## 5.4. Comprobar qué ha quedado guardado
 
@@ -319,7 +332,7 @@ ORDER BY id;
 | Intentar una salida de 10 | 9 | +7, +5, −3 |
 
 1. En **Movimientos de stock**, selecciona **Entrada (sumar)** y registra 5 unidades. La página vuelve a abrirse con stock **12** y movimientos **+7 y +5**.
-2. En `entrada-stock.php`, activa temporalmente la línea `throw new RuntimeException('Fallo de prueba.');`. Está después del `UPDATE` y antes del `INSERT`. Guarda el archivo.
+2. En `entrada-stock.php`, quita temporalmente el `//` del principio de `// throw new RuntimeException('Fallo de prueba.');` y guarda el archivo. La línea está después del `UPDATE` y antes del `INSERT` para que PHP lance la excepción cuando la resta ya está pendiente de confirmación.
 3. Selecciona **Salida (restar)** e introduce 3. Verás «No se ha podido registrar el movimiento de stock». Comprueba con las consultas de MySQL que el stock sigue en **12** y el historial sigue con **+7 y +5**.
 4. Consulta el registro de Apache/PHP desde otra ventana de PowerShell, en la carpeta donde está `compose.yaml`.
 
@@ -339,7 +352,7 @@ ORDER BY id;
     apache_php-1 | [php:notice] ... Fallo de prueba., referer: http://localhost:8080/unidad-05/entrada-stock.php?id=3
     ```
 
-    En el registro de acceso, el intento correcto aparece como `POST 303` seguido de `GET 200`. El intento con fallo aparece como `POST 200` porque el propio formulario se vuelve a mostrar con el aviso. La línea «Fallo de prueba.» confirma que se ejecutó el `catch`. Las consultas a MySQL permiten comprobar el resultado del `rollBack()`.
+    En el registro de acceso, el intento correcto aparece como `POST 303` seguido de `GET 200`. El intento con fallo aparece como `POST 200` porque el servidor devuelve el formulario con el aviso. El `200` indica que el navegador recibió la página. Para comprobar qué pasó con los datos, usa los dos `SELECT`. La línea «Fallo de prueba.» del registro confirma que el `catch` llegó a ejecutar `error_log()`.
 5. **Vuelve a comentar** la línea del fallo y repite la salida de 3. El stock pasa a **9** y el historial muestra **−3**.
 6. Intenta retirar **10** unidades. Aparece un aviso porque hay 9 disponibles. Comprueba que el stock sigue en **9** y que el historial tiene los mismos tres movimientos.
 

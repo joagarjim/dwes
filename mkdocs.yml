@@ -68,6 +68,7 @@ nav:
       - 3. Consultas preparadas: unidad-05/03-consultas-preparadas.md
       - 4. Altas, modificaciones y bajas: unidad-05/04-altas-modificaciones-bajas.md
       - 5. Integridad y transacciones: unidad-05/05-integridad-transacciones.md
+      - 6. Organización, pruebas y documentación: unidad-05/06-organizacion-pruebas-documentacion.md
 
 markdown_extensions:
   - admonition
