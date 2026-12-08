@@ -61,3 +61,17 @@ Continúa el catálogo del ejercicio 3. En el listado añade **Nuevo producto**,
 5. Usa consultas preparadas al escribir en MySQL y redirige al listado después de cada operación correcta. Comprueba que al recargar el listado no se repite la operación.
 
 [Volver al apartado 4](04-altas-modificaciones-bajas.md).
+
+## Bloque 5. Integridad y transacciones
+
+### Ejercicio 5. Registrar entradas y salidas de stock
+
+Usa el catálogo del ejercicio 4 y el SQL de preparación del [apartado 5](05-integridad-transacciones.md). Con los datos originales, el monitor tiene 7 unidades y un movimiento inicial de +7.
+
+1. Desde el listado, abre **Movimientos de stock** en la fila del monitor. Registra una **entrada de 5** y comprueba el stock y el historial.
+2. Activa temporalmente la línea de fallo indicada en el bloque e intenta registrar una **salida de 3**. Localiza «Fallo de prueba.» en el registro de Apache/PHP y comprueba en MySQL el stock y los movimientos que quedan.
+3. Vuelve a comentar la línea de fallo y repite la **salida de 3**. Comprueba el stock de la página y qué signo tiene el nuevo movimiento.
+4. Intenta retirar **10 unidades**. Anota el aviso y comprueba si ha cambiado el stock o si se ha añadido un movimiento.
+5. Explica qué resultado parcial quedaría en el paso 2 si el `UPDATE` se confirmara antes de fallar el `INSERT`. Indica qué condición del `UPDATE` evita que la salida del paso 4 deje el stock en negativo.
+
+[Volver al apartado 5](05-integridad-transacciones.md).
