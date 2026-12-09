@@ -1,6 +1,223 @@
 # 6. Organización, pruebas y documentación
 
-Vamos a reorganizar el catálogo que ya funciona. Los ejemplos de este apartado se construyen en `src/unidad-05/mvc/` y reutilizan la conexión Docker y las tablas `productos` y `movimientos_stock` de los apartados anteriores. Realiza los pasos en orden y prueba cada operación antes de añadir la siguiente.
+Empezaremos con un listado de categorías en `src/unidad-05/mvc-demo/` para ver cómo se reparten el trabajo el modelo, la vista y el controlador. A partir del 6.1 reorganizaremos el catálogo de productos en `src/unidad-05/mvc/` y reutilizaremos las tablas `productos` y `movimientos_stock`. Ambos ejemplos usan la conexión Docker de los apartados anteriores. Realiza los pasos en orden y prueba cada operación antes de añadir la siguiente.
+
+## 6.0. Primer ejemplo MVC con un listado de categorías
+
+Vamos a mostrar **Periféricos, Monitores y Almacenamiento** en el navegador. Las categorías se guardan en la tabla `categorias_mvc` de la base de datos `tienda`. El controlador pide los datos, el modelo los lee con PDO y la vista los convierte en una lista HTML.
+
+- [Descargar el esquema MVC en PDF](recursos-mvc/UD5_MVC_Listado_Categorias.pdf)
+- [Descargar el ejemplo completo con PHP y SQL](recursos-mvc/MVC_Ejemplo_Categorias_UD5.zip)
+
+### Recorrido de una petición
+
+```mermaid
+sequenceDiagram
+    participant N as Navegador
+    participant C as Controlador
+    participant M as Modelo
+    participant BD as MySQL
+    participant V as Vista
+
+    N->>C: Solicita index.php
+    Note over C: index.php carga el controlador
+    C->>M: Llama a listar()
+    M->>BD: Consulta categorias_mvc
+    BD-->>M: Devuelve las filas ordenadas
+    M-->>C: Devuelve el array
+    Note over C: Guarda el array en $categorias
+    C->>V: Carga listado-categorias.php con require
+    V-->>C: Genera el HTML del listado
+    C-->>N: PHP envía la respuesta HTML
+```
+
+| Fichero | Función en el ejemplo |
+| --- | --- |
+| `index.php` | Recibe la petición y carga el controlador. |
+| `conexion.php` | Define `conectar()`, que crea y devuelve la conexión PDO. |
+| `controladores/categorias.php` | Pide los datos al modelo, los guarda en `$categorias` y carga la vista. |
+| `modelos/CategoriaModelo.php` | Ejecuta el `SELECT` y devuelve el array de filas. |
+| `vistas/listado-categorias.php` | Recorre `$categorias` y genera un elemento `<li>` por cada nombre. |
+
+### 1. Comprobar que se carga el controlador
+
+Crea la carpeta `src/unidad-05/mvc-demo/` en el proyecto Docker de la unidad. Esta es la estructura que tendrá al completar el ejemplo.
+
+```text
+src/unidad-05/mvc-demo/
+├── index.php
+├── conexion.php
+├── controladores/
+│   └── categorias.php
+├── modelos/
+│   └── CategoriaModelo.php
+└── vistas/
+    └── listado-categorias.php
+```
+
+Crea `index.php`. Este fichero se mantiene igual durante los tres pasos.
+
+```php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/controladores/categorias.php';
+```
+
+De momento, escribe este contenido en `controladores/categorias.php`.
+
+```php
+<?php
+
+echo 'Estamos en el controlador de categorías.';
+```
+
+Desde la carpeta donde está `compose.yaml`, arranca el proyecto.
+
+```bash
+docker compose up -d --build
+```
+
+Abre [el punto de entrada en el navegador](http://localhost:8080/unidad-05/mvc-demo/index.php). Deberías ver el mensaje del controlador.
+
+`__DIR__` lleva dos guiones bajos a cada lado y devuelve la carpeta del fichero donde aparece. El punto `.` une esa carpeta con la ruta que viene a continuación. Cuando la ruta empieza por `/../`, subimos un nivel desde esa carpeta.
+
+### 2. Mostrar una lista con datos de prueba
+
+Sustituye el mensaje del controlador por este array temporal y carga la vista.
+
+```php
+<?php
+
+$categorias = [
+    ['nombre' => 'Monitores'],
+    ['nombre' => 'Periféricos'],
+];
+
+require __DIR__ . '/../vistas/listado-categorias.php';
+```
+
+Crea `vistas/listado-categorias.php`. Esta vista también nos servirá cuando los datos vengan de MySQL.
+
+```php
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Categorías</title>
+</head>
+<body>
+    <h1>Categorías</h1>
+    <ul>
+        <?php foreach ($categorias as $categoria): ?>
+            <li><?= htmlspecialchars($categoria['nombre'], ENT_QUOTES, 'UTF-8') ?></li>
+        <?php endforeach; ?>
+    </ul>
+</body>
+</html>
+```
+
+Recarga la página y comprueba que aparecen **Monitores** y **Periféricos**. El `require` ejecuta la vista en el mismo ámbito que el controlador, así que el `foreach` puede leer la variable `$categorias`.
+
+Si el editor subraya la variable en la vista, puedes añadir este comentario al principio del fichero.
+
+```php
+<?php
+/** @var array<int, array{nombre: string}> $categorias */
+?>
+```
+
+El comentario indica al editor la forma del array. El controlador sigue siendo quien le asigna el valor.
+
+### 3. Recuperar las categorías desde MySQL
+
+Entra en MySQL desde la carpeta del proyecto con la contraseña configurada en Docker.
+
+```bash
+docker compose exec db mysql -u tienda_app -p tienda
+```
+
+Ejecuta una vez el contenido de `categorias_mvc.sql`. Si el usuario de la aplicación carece de permiso para crear tablas, ejecuta el SQL con el usuario administrador del entorno.
+
+```sql
+USE tienda;
+
+CREATE TABLE categorias_mvc (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL
+);
+
+INSERT INTO categorias_mvc (nombre) VALUES
+    ('Periféricos'),
+    ('Monitores'),
+    ('Almacenamiento');
+```
+
+**`conexion.php`** reúne los datos de conexión a partir de las variables de entorno de Docker.
+
+```php
+<?php
+declare(strict_types=1);
+
+function conectar(): PDO
+{
+    $host = getenv('DB_HOST');
+    $baseDeDatos = getenv('DB_NAME');
+    $usuario = getenv('DB_USER');
+    $contrasena = getenv('DB_PASSWORD');
+
+    $dsn = "mysql:host={$host};port=3306;dbname={$baseDeDatos};charset=utf8mb4";
+
+    return new PDO($dsn, $usuario, $contrasena, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ]);
+}
+```
+
+**`modelos/CategoriaModelo.php`** recibe la conexión PDO y ejecuta la consulta. `fetchAll(PDO::FETCH_ASSOC)` devuelve las filas como un array en el que podemos usar la clave `nombre`.
+
+```php
+<?php
+declare(strict_types=1);
+
+class CategoriaModelo
+{
+    private PDO $pdo;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->pdo = $pdo;
+    }
+
+    public function listar(): array
+    {
+        $consulta = $this->pdo->query(
+            'SELECT nombre FROM categorias_mvc ORDER BY nombre'
+        );
+
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+```
+
+**`controladores/categorias.php`** es el fichero que cambiamos por última vez. Sustituye el array temporal por una llamada a `listar()`. `require_once` carga los ficheros que definen la función y la clase una sola vez por petición.
+
+```php
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../conexion.php';
+require_once __DIR__ . '/../modelos/CategoriaModelo.php';
+
+$modelo = new CategoriaModelo(conectar());
+$categorias = $modelo->listar();
+
+require __DIR__ . '/../vistas/listado-categorias.php';
+```
+
+Recarga [el listado de categorías](http://localhost:8080/unidad-05/mvc-demo/index.php). Ahora deben aparecer **Almacenamiento, Monitores y Periféricos**, en ese orden por el `ORDER BY nombre`. La vista sigue usando el mismo `foreach`. Ahora recibe las filas que devuelve el modelo.
+
+En el 6.1 aplicaremos este mismo recorrido al catálogo de productos.
 
 ## 6.1. El listado entra por `index.php`
 
