@@ -68,7 +68,20 @@ nav:
       - 3. Consultas preparadas: unidad-05/03-consultas-preparadas.md
       - 4. Altas, modificaciones y bajas: unidad-05/04-altas-modificaciones-bajas.md
       - 5. Integridad y transacciones: unidad-05/05-integridad-transacciones.md
-      - 6. Organización, pruebas y documentación: unidad-05/06-organizacion-pruebas-documentacion.md
+      - 6. Organización, pruebas y documentación:
+          - Índice del apartado 6: unidad-05/06-organizacion-pruebas-documentacion.md
+          - 6.0.0. Primer ejemplo MVC con un listado de categorías: unidad-05/06-00-mvc-categorias.md
+          - 6.0.1. Acceder al listado de categorías con usuario y contraseña: unidad-05/06-00-01-acceso-privado-categorias.md
+          - 6.1. Listar productos con un controlador como objeto: unidad-05/06-01-listar-productos-mvc.md
+          - 6.2. Ver la ficha de un producto: unidad-05/06-02-ver-producto.md
+          - 6.3. Filtrar el listado por precio: unidad-05/06-03-filtrar-productos.md
+          - 6.4. Crear un producto: unidad-05/06-04-crear-producto.md
+          - 6.5. Modificar un producto: unidad-05/06-05-modificar-producto.md
+          - 6.6. Eliminar un producto: unidad-05/06-06-eliminar-producto.md
+          - 6.7. Registrar movimientos de stock: unidad-05/06-07-movimientos-stock.md
+          - 6.8. Iniciar y cerrar sesión: unidad-05/06-08-sesion-catalogo.md
+          - 6.9. Comprobaciones finales: unidad-05/06-09-comprobaciones-finales.md
+      - 7. Actividad final integradora. Taquilla de eventos: unidad-05/07-actividad-final.md
 
 markdown_extensions:
   - admonition

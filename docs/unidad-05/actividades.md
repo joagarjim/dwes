@@ -80,16 +80,39 @@ Usa el catálogo del ejercicio 4 y el SQL de preparación del [apartado 5](05-in
 
 ### Ejercicio 6. Integrar y comprobar el catálogo MVC
 
-Reúne lo que ya has hecho en los ejercicios anteriores en una sola aplicación. Trabaja en `src/unidad-05/mvc/` y usa el [apartado 6](06-organizacion-pruebas-documentacion.md) como guía. El ejercicio termina cuando puedes completar las pruebas en el navegador usando el mismo catálogo.
+Vas a reunir en **una sola aplicación** el listado, la ficha, el filtro, el alta, la edición, el borrado, los movimientos de stock y el acceso con sesión. El resultado debe ser un catálogo completo sobre la base de datos `tienda` que puedas usar desde el navegador.
 
-1. **Organiza los archivos.** Usa `index.php` como punto de entrada, `conexion.php` para la conexión PDO compartida y las carpetas `controladores/`, `modelos/` y `vistas/`. Pon los enlaces y formularios del catálogo en funcionamiento a través de `index.php`.
-2. **Comprueba el acceso.** Abre `index.php` sin sesión y prueba unas credenciales incorrectas. Comprueba que se muestra un aviso y vuelve a aparecer el formulario. Identifícate con la cuenta de prueba y comprueba que se abre el listado.
-3. **Prueba el listado, el filtro y la ficha.** Da de alta **Adaptador USB-C** con precio **18,50 €** y stock **8**. Busca el producto en el catálogo, abre su ficha y comprueba sus datos. Filtra por **20 €** y luego por **18,50 €**. El adaptador debe aparecer con el primer filtro y quedar fuera con el segundo. Quita el filtro para seguir.
-4. **Prueba la edición.** Abre el formulario de edición del adaptador y comprueba que muestra sus datos actuales. Cambia el precio a **19,90 €** e intenta guardar con un stock de **−1**. Debe aparecer un aviso y la ficha debe seguir mostrando los valores guardados. Corrige el stock a **8**, guarda y verifica que la ficha muestra el nuevo precio.
-5. **Comprueba los movimientos de stock.** Registra una **entrada de 3** y una **salida de 2** para el adaptador. El stock debe quedar en **9** y el historial debe mostrar **+3** y **−2**. Intenta sacar **10** unidades. Comprueba que siguen quedando **9** y que no se ha añadido esa salida al historial.
-6. **Prueba la baja con un segundo producto.** Crea **Cable HDMI de prueba**, con precio **7,50 €** y stock **2**, y déjalo sin movimientos. Abre la confirmación de borrado, cancela y comprueba que el cable sigue en el listado. Repite la operación, confirma y verifica que el cable desaparece y que el adaptador sigue en el catálogo.
-7. **Comprueba el acceso directo después de salir.** Copia la URL de edición del adaptador. Vuelve al listado, pulsa **Cerrar sesión** y pega la URL en la barra del navegador. Debe aparecer el inicio de sesión. Identifícate de nuevo y comprueba que vuelves al listado.
+Trabaja en **`src/unidad-05/mvc/`**. Usa `index.php` como punto de entrada para los enlaces y formularios, `conexion.php` para la conexión PDO compartida y las carpetas `modelos/`, `controladores/` y `vistas/`. Organiza el acceso a datos en `ProductoModelo` y `UsuarioModelo`, y las acciones en `ProductoControlador` y `SesionControlador`. Cada vista va en su propio fichero PHP.
 
-**Entrega.** La carpeta `mvc/` con todos sus archivos y un **PDF breve**. En el PDF indica la URL de entrada y cómo preparar la cuenta de prueba siguiendo el apartado 6. Añade una tabla con las pruebas de los puntos 2 a 7 y el resultado observado. Termina con cuatro líneas donde expliques qué hacen `index.php`, el controlador, el modelo y la vista cuando pulsas **Ver**.
+### Construcción paso a paso
+
+Continúa sobre el mismo proyecto en todos los pasos. Usa los ejemplos de los apuntes y prueba cada opción antes de añadir la siguiente.
+
+| Paso | Qué debe quedar funcionando |
+| --- | --- |
+| [6.1. Listar productos](06-01-listar-productos-mvc.md) | Al abrir `index.php`, el catálogo muestra el nombre, el precio y el stock de los productos guardados en MySQL. |
+| [6.2. Ver la ficha](06-02-ver-producto.md) | El enlace **Ver** abre la ficha del producto elegido. Un ID inválido o inexistente devuelve un `404`. |
+| [6.3. Filtrar por precio](06-03-filtrar-productos.md) | El filtro muestra los productos con precio inferior al máximo introducido. **Quitar filtro** vuelve al listado completo. |
+| [6.4. Crear un producto](06-04-crear-producto.md) | **Nuevo producto** abre el formulario. Si los datos son válidos, guarda el producto y vuelve al catálogo. |
+| [6.5. Modificar un producto](06-05-modificar-producto.md) | **Editar** abre un formulario con los datos actuales. El alta y la edición comparten la validación. |
+| [6.6. Eliminar un producto](06-06-eliminar-producto.md) | **Eliminar** abre una confirmación. El borrado se intenta al enviar el formulario de confirmación. |
+| [6.7. Registrar movimientos de stock](06-07-movimientos-stock.md) | Puedes registrar entradas y salidas. La actualización del stock y el registro en el historial se confirman juntos. |
+| [6.8. Iniciar y cerrar sesión](06-08-sesion-catalogo.md) | Para usar el catálogo hay que identificarse. Al cerrar sesión, vuelve a aparecer el formulario de acceso. |
+
+### Comprobaciones finales
+
+Con la aplicación completa, abre [el catálogo MVC](http://localhost:8080/unidad-05/mvc/index.php) y realiza estas pruebas en orden. Puedes consultar la [guía del 6.9](06-09-comprobaciones-finales.md).
+
+1. **Acceso.** Abre `index.php` sin sesión e introduce una contraseña incorrecta. Debe aparecer un aviso y mantenerse el formulario. Entra después con la cuenta de prueba y comprueba que se abre el listado.
+2. **Alta, ficha y filtro.** Crea **Adaptador USB-C** con precio **18,50 €** y stock **8**. Abre su ficha y comprueba los datos. Filtra por **20 €** y luego por **18,50 €**. El adaptador debe aparecer con el primer filtro y quedar fuera con el segundo. Quita el filtro para seguir.
+3. **Edición.** Abre el formulario de edición del adaptador y comprueba que muestra sus datos actuales. Cambia el precio a **19,90 €** e intenta guardar con un stock de **−1**. Debe aparecer el aviso y la ficha debe seguir mostrando los valores guardados. Corrige el stock a **8**, guarda y verifica el nuevo precio en la ficha.
+4. **Movimientos.** Registra una **entrada de 3** y una **salida de 2** para el adaptador. El stock debe quedar en **9** y el historial debe mostrar **+3** y **−2**. Intenta sacar **10** unidades. Comprueba que siguen quedando **9** y que el intento no aparece en el historial.
+5. **Borrado.** Crea **Cable HDMI de prueba**, con precio **7,50 €** y stock **2**, y déjalo sin movimientos. Abre la confirmación, cancela y comprueba que el cable sigue en el listado. Repite la operación, confirma y verifica que el cable desaparece y que el adaptador sigue en el catálogo.
+6. **Cierre y acceso directo.** Copia la URL de edición del adaptador. Vuelve al listado, pulsa **Cerrar sesión** y abre la URL que copiaste. Debe aparecer el formulario de acceso. Identifícate de nuevo y comprueba que vuelves al listado.
+
+### Entrega
+
+- La carpeta **`mvc/`** con todos los ficheros de la aplicación.
+- Un **PDF breve** con la URL de entrada, cómo preparar la cuenta de prueba y una tabla con las seis comprobaciones y el resultado que has observado en cada una. Termina con cuatro líneas donde expliques qué hacen `index.php`, el controlador, el modelo y la vista cuando pulsas **Ver**.
 
 [Volver al apartado 6](06-organizacion-pruebas-documentacion.md).

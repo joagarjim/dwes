@@ -58,7 +58,7 @@ Al terminar la unidad serás capaz de hacer lo siguiente.
 
 ### 7. Actividad final integradora
 
-Aplicaremos lo aprendido en un gestor de productos con acceso a datos mediante PDO.
+Aplicaremos lo aprendido en la [actividad final de la taquilla de eventos](07-actividad-final.md). Desde un panel de administración daremos de alta clientes, gestionaremos eventos y registraremos ventas de entradas con control de plazas.
 
 ## Cómo vamos a trabajar
 
@@ -68,7 +68,7 @@ En clase explicaremos los conceptos y analizaremos ejemplos guiados. Los ejercic
 
 La actividad final se organizará en dos bloques evaluables.
 
-* **A1. Acceso a datos y CRUD con PDO.** Explicarás cómo se conectan PHP, PDO y MySQL y construirás una aplicación que permita consultar y gestionar los productos de MySQL.
+* **A1. Acceso a datos y CRUD con PDO.** Explicarás cómo se conectan PHP, PDO y MySQL y construirás una aplicación que permita consultar y gestionar clientes, eventos y ventas de entradas en MySQL.
 * **A2. Organización y comprobación del CRUD.** Separarás la lógica y la presentación, utilizarás clases y sesiones, y documentarás las pruebas del código y de la aplicación.
 
 ## Relación con los resultados de aprendizaje y criterios de evaluación
@@ -81,10 +81,10 @@ La actividad final se organizará en dos bloques evaluables.
 | --- | --- | --- |
 | Explicar cómo accede PHP a MySQL mediante PDO. | RA6.a | A1 |
 | Establecer una conexión desde PHP con MySQL. | RA6.b | A1 |
-| Recuperar un producto o un conjunto de productos mediante consultas SQL. | RA6.c | A1 |
+| Recuperar un registro o un conjunto de registros mediante consultas SQL. | RA6.c | A1 |
 | Publicar en el navegador la información recuperada. | RA6.d | A1 |
 | Manejar en PHP el conjunto de filas devuelto por una consulta. | RA6.e | A1 |
-| Dar de alta, editar y eliminar productos usando formularios validados y consultas preparadas. | RA6.f | A1 |
+| Dar de alta, editar y eliminar registros usando formularios validados y consultas preparadas. | RA6.f | A1 |
 | Comprobar que una transacción confirma o revierte juntos los cambios relacionados. | RA6 (integridad de la información) | A1 |
 | Explicar las ventajas de separar la presentación y la lógica de negocio. | RA5.a | A2 |
 | Separar la lógica de negocio y mostrar mediante la sesión un aviso tras redirigir al listado. | RA5.f | A2 |
